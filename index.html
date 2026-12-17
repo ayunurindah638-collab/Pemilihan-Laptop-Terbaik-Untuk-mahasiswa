@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LapPick — SPK Pemilihan Laptop Mahasiswa (Bayes, MPE & AHP)</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0f766e;--pri-d:#0b5751;--gold:#d97706;--gold-bg:#fef3c7;--bg:#e3ecea;--card:#fff;--ink:#162422;--mute:#5c6f6c;--line:#dce5e3;--soft:#e6f4f1;--app:#f4f7f6;--ok:#15803d;--okbg:#dcfce7;--shadow:0 8px 24px rgba(15,118,110,.14)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--pri:#2dd4bf;--pri-d:#14b8a6;--gold:#fbbf24;--gold-bg:#3b2c0d;--bg:#091110;--card:#152220;--ink:#ecf3f2;--mute:#9bb0ad;--line:#253835;--soft:#13312d;--app:#0d1514;--ok:#4ade80;--okbg:#133120;--shadow:0 8px 24px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 14px/1.55 "Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+h1,h2,h3,.bd{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.15}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+aside{width:244px;background:linear-gradient(180deg,#0f766e,#0b5751);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column}
+@media(prefers-color-scheme:dark){aside{background:linear-gradient(180deg,#113834,#0b2220);border-right:1px solid var(--line)}}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 16px;border-bottom:1px solid rgba(255,255,255,.2);margin-bottom:14px}
+.brand .ic{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:23px}
+.brand b{display:block;font:800 19px "Baloo 2";line-height:1.1}
+.brand small{font-size:11.5px;opacity:.85}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{background:none;border:0;color:#fff;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:700;font-size:14px;opacity:.88}
+nav button span{width:22px;text-align:center;font-size:17px}
+nav button:hover{background:rgba(255,255,255,.12);opacity:1}
+nav button.on{background:#fff;color:#0f766e;opacity:1}
+.foot{margin-top:auto;padding:12px 8px 0;font-size:11.5px;opacity:.8;border-top:1px solid rgba(255,255,255,.2)}
+.wrap{flex:1;min-width:0}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header.top h2{margin:0;font-size:22px;font-weight:800;color:var(--pri)}
+header.top p{margin:0;color:var(--mute);font-size:12.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;background:var(--pri);color:var(--card);padding:9px 16px;border-radius:10px;font-weight:800;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.btn.g{background:transparent;border:1.5px solid var(--pri);color:var(--pri)}
+main{padding:24px 28px 48px;max-width:1180px}
+section.pg{display:none}
+section.pg.on{display:block}
+.hero{background:linear-gradient(135deg,#0b5751,#0f766e);color:#fff;border-radius:20px;padding:28px 30px;box-shadow:var(--shadow)}
+@media(prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#113834,#0b2220);border:1px solid var(--line)}}
+.hero small{opacity:.9;font-weight:700}
+.hero h1{margin:6px 0 8px;font-size:34px;font-weight:800}
+.hero p{margin:0;max-width:64ch;opacity:.93}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.chips span{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-weight:800;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.stat .i{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.stat b{display:block;font:800 18px "Baloo 2"}
+.stat span{color:var(--mute);font-size:12.5px}
+.ok{background:var(--okbg);color:var(--ok);border-radius:8px;padding:2px 9px;font-weight:800;font-size:12px;display:inline-block}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0;margin-bottom:16px}
+.cols .card{margin-bottom:0}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:800}
+.card .sub{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);color:var(--pri);font-weight:800;font-size:12.5px}
+td:first-child,th:first-child{text-align:left}
+tr.best td{background:var(--gold-bg);font-weight:800}
+.bar{display:grid;grid-template-columns:34px 1fr 58px;gap:10px;align-items:center;margin:11px 0;font-size:13px}
+.bar em{font-style:normal;font-weight:800;color:var(--pri);background:var(--soft);border-radius:6px;text-align:center}
+.bar .t{height:11px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:4px}
+.bar .t i{display:block;height:100%;background:var(--pri);border-radius:8px}
+.bar.f em{background:var(--gold);color:#fff}
+.bar.f .t i{background:var(--gold)}
+.bar b{text-align:right}
+.best3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.bc{background:var(--gold-bg);border:1px solid var(--gold);border-radius:14px;padding:14px 16px}
+.bc small{color:var(--mute);font-weight:800}
+.bc h3{margin:3px 0;font-size:17px;font-weight:800}
+.bc .sc{font:800 24px "Baloo 2";color:var(--gold)}
+.bc p{margin:0;font-size:12.5px;color:var(--mute)}
+.rank{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--pri);font-weight:800}
+tr.best .rank{background:var(--gold);color:#fff}
+.field{margin-bottom:12px}
+.field input{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink);font:inherit}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:var(--card);border:1.5px solid var(--pri);color:var(--pri);padding:7px 16px;border-radius:99px;font-weight:800;font-size:13px}
+.tabs button.on{background:var(--pri);color:var(--card)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kv div{background:var(--app);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.kv b{display:block;font:800 20px "Baloo 2";color:var(--pri)}
+.kv span{font-size:12px;color:var(--mute)}
+.note{color:var(--mute);font-size:12.5px;margin:10px 0 0}
+.concl{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:12px}
+ol.s{margin:6px 0 0;padding-left:20px}ol.s li{margin-bottom:5px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.cols,.best3{grid-template-columns:1fr}}
+@media(max-width:760px){
+ body{flex-direction:column}
+ aside{width:100%;height:auto;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}
+ .brand{border:0;margin:0;padding:0 6px 0 0}.brand small,.foot{display:none}
+ nav{flex-direction:row;gap:4px}nav button{padding:8px 11px;white-space:nowrap;font-size:13px}
+ header.top,main{padding-left:14px;padding-right:14px}
+ .hero{padding:20px}.hero h1{font-size:26px}
+ .kv{grid-template-columns:repeat(2,1fr)}
+}
+@media print{aside,.actions,.tabs{display:none}section.pg{display:block!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="ic">💻</div><div><b>LapPick</b><small>SPK Pemilihan Laptop</small></div></div>
+  <nav id="nav">
+    <button class="on" data-p="dash"><span>📊</span>Dashboard</button>
+    <button data-p="alt"><span>💻</span>Data Alternatif</button>
+    <button data-p="krit"><span>✅</span>Kriteria</button>
+    <button data-p="ahp"><span>🧮</span>Perhitungan AHP</button>
+    <button data-p="hasil"><span>🏆</span>Hasil Perankingan</button>
+    <button data-p="tentang"><span>ℹ️</span>Tentang</button>
+  </nav>
+  <div class="foot">UIN Suska Riau • 2026<br>Data simulasi akademik</div>
+</aside>
+
+<div class="wrap">
+<header class="top">
+  <div><h2 id="ttl">Dashboard</h2><p>Studi Kasus 20 Laptop untuk Mahasiswa • Metode Bayes, MPE &amp; AHP • UIN Suska Riau • 2026</p></div>
+  <div class="actions"><button class="btn g" onclick="window.print()">🖨 Cetak</button><button class="btn" onclick="exportCSV()">⬇ Ekspor CSV</button></div>
+</header>
+<main>
+
+<section class="pg on" id="dash">
+  <div class="hero">
+    <small>Selamat datang, Mahasiswa 👋</small>
+    <h1>Sistem Pendukung Keputusan Pemilihan Laptop</h1>
+    <p>Menentukan laptop terbaik untuk mahasiswa dari 20 alternatif berdasarkan 6 kriteria: harga, prosesor, RAM, penyimpanan, baterai, dan portabilitas, dengan Metode Bayes, MPE, dan AHP.</p>
+    <div class="chips"><span>PROTOTYPE APLIKASI</span><span>6 Kriteria</span><span>20 Laptop</span><span>UIN Suska Riau</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="i">💻</div><div><b>20 Laptop</b><span>Alternatif (A1–A20)</span></div></div>
+    <div class="stat"><div class="i">✅</div><div><b>6 Kriteria</b><span>Penilaian</span></div></div>
+    <div class="stat"><div class="i">🧮</div><div><b>3 Metode</b><span>Bayes, MPE, AHP</span></div></div>
+    <div class="stat"><div class="i">🛡</div><div><b>CR = 0,098</b><span class="ok">Konsisten</span></div></div>
+  </div>
+  <div class="best3" id="b3"></div>
+  <div class="cols">
+    <div class="card"><h3>Matriks Perbandingan Berpasangan Kriteria</h3><p class="sub">Skala Saaty untuk AHP (5 alternatif A1–A5)</p><div class="scroll" id="mx1"></div></div>
+    <div class="card"><h3>Bobot Kriteria (AHP)</h3><p class="sub">Harga memiliki bobot tertinggi.</p><div id="w1"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Hasil Perankingan AHP</h3><p class="sub">Lima alternatif utama, urut dari bobot global tertinggi</p><div class="scroll"><table id="rt1"></table></div></div>
+  <div class="actions"><button class="btn" data-go="ahp">▶ Lihat Perhitungan</button><button class="btn g" data-go="hasil">Lihat Detail Perankingan</button></div>
+</section>
+
+<section class="pg" id="alt">
+  <div class="card"><h3>Data Alternatif Laptop</h3><p class="sub">Matriks keputusan: skor 1–10, makin tinggi makin baik (skor Harga tinggi = lebih terjangkau)</p>
+    <div class="field"><input id="q" placeholder="🔍 Cari laptop…" aria-label="Cari laptop"></div>
+    <div class="scroll"><table id="at"></table></div>
+    <p class="note">AHP memakai lima alternatif pertama (A1–A5).</p></div>
+</section>
+
+<section class="pg" id="krit">
+  <div class="card"><h3>Bobot Kriteria Tiap Metode</h3><p class="sub">Bobot Bayes dan Tingkat Kepentingan Kriteria (TKK) MPE</p><div class="scroll"><table id="kt"></table></div></div>
+  <div class="cols">
+    <div class="card"><h3>Matriks Perbandingan Berpasangan</h3><p class="sub">Dasar bobot AHP (HRG, PRS, PRT, PNY, BTR, RAM)</p><div class="scroll" id="mx2"></div></div>
+    <div class="card"><h3>Bobot Kriteria (AHP)</h3><p class="sub">Nilai eigen hasil matriks kuadrat</p><div id="w2"></div><span class="ok">CR 0,098 &lt; 0,10 · Konsisten</span></div>
+  </div>
+</section>
+
+<section class="pg" id="ahp">
+  <div class="card"><h3>Nilai Eigen Alternatif per Kriteria</h3><p class="sub">Dikalikan bobot kriteria menjadi bobot global (Wglobal)</p><div class="scroll"><table id="eg"></table></div></div>
+  <div class="card"><h3>Weighted Sum Vector &amp; Consistency Vector</h3><p class="sub">Perkalian matriks perbandingan kriteria dengan bobot</p><div class="scroll"><table id="wv"></table></div></div>
+  <div class="card"><h3>Uji Konsistensi</h3><p class="sub">n = 6, λ = 39,658 / 6</p>
+    <div class="kv"><div><b>6,610</b><span>λ maks</span></div><div><b>0,122</b><span>CI</span></div><div><b>1,24</b><span>IR (n = 6)</span></div><div><b>0,098</b><span>CR</span></div></div>
+    <p class="note"><span class="ok">Konsisten</span> &nbsp;CR 0,098 (9,8%) kurang dari 10%, sehingga perbandingan berpasangan kriteria dapat digunakan.</p></div>
+</section>
+
+<section class="pg" id="hasil">
+  <div class="tabs" id="tabs"><button class="on" data-m="bayes">Metode Bayes</button><button data-m="mpe">Metode MPE</button><button data-m="ahp">AHP</button></div>
+  <div class="card"><h3 id="rtt"></h3><p class="sub" id="rts"></p><div class="scroll"><table id="rt2"></table></div><div class="concl" id="cn"></div></div>
+  <div class="card"><h3>Perbandingan Hasil</h3><div class="scroll"><table id="cmp"></table></div>
+    <p class="note">Bayes mengalikan skor dengan bobot, sedangkan MPE memangkatkan skor dengan TKK. Karena itu kriteria bernilai tinggi dengan TKK 2, misalnya Baterai MacBook Air M2 (10), menyumbang jauh lebih besar pada MPE.</p></div>
+</section>
+
+<section class="pg" id="tentang">
+  <div class="card"><h3>Tentang LapPick</h3>
+    <p class="sub">Laporan Matematika Dasar • Program Studi Sistem Informasi • Fakultas Sains dan Teknologi • Universitas Islam Negeri Sultan Syarif Kasim Riau • 2026</p>
+    <p style="margin:0 0 6px"><b>Penyusun:</b> Amanda Intan Fauziah, Ayu Nur Indah, dan Putri Naila Oktaviani.</p>
+    <p style="margin:0 0 8px">Penerapan Metode Bayes, Metode Perbandingan Eksponensial (MPE), dan AHP dalam sistem pendukung keputusan pemilihan laptop untuk mahasiswa.</p>
+    <ol class="s"><li><b>Bayes:</b> nilai akhir = jumlah (skor × bobot kriteria).</li><li><b>MPE:</b> nilai akhir = jumlah (skor ^ TKK).</li><li><b>AHP:</b> bandingkan kriteria berpasangan, hitung bobot dan CR (harus ≤ 0,10), hitung eigen alternatif, lalu kalikan menjadi bobot global.</li></ol>
+    <p class="note">Seluruh data dan skor merupakan data simulasi untuk keperluan akademik.</p></div>
+</section>
+
+</main>
+</div>
+
+<script>
+var K=["Harga","Prosesor","RAM","Penyimpanan","Baterai","Portabilitas"];
+var BB=[.2,.2,.2,.1,.2,.1],TK=[2,2,2,1,2,1];
+var L=[["ASUS Vivobook 14",9,7,8,8,8,9],["Acer Aspire 5",9,7,8,8,7,8],["Lenovo IdeaPad Slim 3",9,7,8,8,8,8],["HP 14s",8,7,8,8,7,8],["Dell Inspiron 14",7,8,8,8,7,7],["ASUS Zenbook 14",6,9,8,9,9,10],["Acer Swift Go 14",7,9,8,9,8,9],["Lenovo ThinkBook 14",7,8,9,9,8,8],["HP Pavilion 14",7,8,8,8,7,8],["MSI Modern 14",8,7,8,8,7,8],["Apple MacBook Air M2",5,9,8,9,10,10],["Huawei MateBook D14",8,7,8,8,8,9],["Infinix INBook X2",9,6,8,8,7,9],["Axioo Pongo",9,8,8,8,7,7],["Advan Workplus",9,8,8,8,8,8],["ASUS TUF Gaming A15",6,9,9,9,6,5],["Acer Nitro V 15",7,9,8,9,6,5],["Lenovo LOQ 15",6,9,9,9,7,5],["HP Victus 15",6,9,8,9,7,5],["MSI Thin 15",7,8,8,9,6,5]]
+ .map(function(r,i){return{id:"A"+(i+1),n:r[0],s:r.slice(1)}});
+L.forEach(function(a){
+ a.bayes=Math.round(a.s.reduce(function(t,v,i){return t+v*BB[i]},0)*100)/100;
+ a.mpe=Math.round(a.s.reduce(function(t,v,i){return t+Math.pow(v,TK[i])},0));
+});
+/* AHP (dari laporan). Urutan kriteria AHP: Harga, Prosesor, Portabilitas, Penyimpanan, Baterai, RAM */
+var AK=["Harga","Prosesor","Portabilitas","Penyimpanan","Baterai","RAM"],AC=["HRG","PRS","PRT","PNY","BTR","RAM"];
+var W=[0.4023,0.3127,0.1436,0.0756,0.0376,0.0282];
+var M=[["1","1","5","7","9","9"],["1","1","3","5","7","7"],["1/5","1/3","1","3","5","5"],["1/7","1/5","1/3","1","3","5"],["1/9","1/7","1/5","1/3","1","3"],["1/9","1/5","1/5","1/5","1/3","1"]];
+var E=[[.2602,.1667,.3494,.2,.2857,.2],[.2602,.1667,.1843,.2,.1429,.2],[.2602,.1667,.1843,.2,.2857,.2],[.1381,.1667,.1843,.2,.1429,.2],[.0814,.3333,.0976,.2,.1429,.2]];
+var G=[.2385,.2094,.2148,.1603,.1771];
+var WSV=[2.554,1.984,.883,.496,.264,.204],CV=[6.348,6.345,6.149,6.561,7.021,7.234];
+L.slice(0,5).forEach(function(a,i){a.ahp=G[i];a.e=E[i]});
+
+function f(n,d){return n.toFixed(d).replace(".",",")}
+function ranked(key){var s=L.slice();if(key=="ahp")s=L.slice(0,5);
+ s.sort(function(a,b){return b[key]-a[key]});
+ s.forEach(function(a){a.r=1+s.filter(function(b){return b[key]>a[key]}).length});return s}
+function topOf(key){var r=ranked(key);return r.filter(function(a){return a.r==1})}
+function fmt(key,v){return key=="bayes"?f(v,2):key=="mpe"?String(v):f(v,4)}
+function matrix(){var h='<table><tr><th></th>'+AC.map(function(k){return'<th>'+k+'</th>'}).join('')+'</tr>';
+ M.forEach(function(r,i){h+='<tr><td><b>'+AC[i]+'</b></td>'+r.map(function(v){return'<td>'+v+'</td>'}).join('')+'</tr>'});return h+'</table>'}
+function weights(){var mx=W[0];return AK.map(function(k,i){return'<div class="bar'+(i==0?' f':'')+'"><em>C'+(i+1)+'</em><div>'+k+'<div class="t"><i style="width:'+(W[i]/mx*100)+'%"></i></div></div><b>'+f(W[i],4)+'</b></div>'}).join('')}
+function table(key){var s=ranked(key);return'<tr><th>Peringkat</th><th>Kode</th><th>Laptop</th><th>Nilai</th></tr>'+s.map(function(a){return'<tr'+(a.r==1?' class="best"':'')+'><td><span class="rank">'+a.r+'</span></td><td>'+a.id+'</td><td style="text-align:left">'+a.n+'</td><td>'+fmt(key,a[key])+'</td></tr>'}).join('')}
+function atable(q){q=(q||"").toLowerCase();var h='<tr><th>Kode</th><th>Laptop</th>'+K.map(function(k){return'<th>'+k+'</th>'}).join('')+'</tr>';
+ L.filter(function(a){return(a.id+" "+a.n).toLowerCase().indexOf(q)>-1}).forEach(function(a){h+='<tr><td>'+a.id+'</td><td style="text-align:left">'+a.n+'</td>'+a.s.map(function(v){return'<td>'+v+'</td>'}).join('')+'</tr>'});return h}
+function ktable(){var h='<tr><th>Kode</th><th>Kriteria</th><th>Bobot Bayes</th><th>TKK MPE</th><th>Bobot AHP</th></tr>';
+ var ai=[0,1,5,3,4,2];
+ K.forEach(function(k,i){h+='<tr><td>C'+(i+1)+'</td><td style="text-align:left">'+k+'</td><td>'+f(BB[i],2)+'</td><td>'+TK[i]+'</td><td>'+f(W[ai[i]],4)+'</td></tr>'});
+ return h+'<tr><th></th><th style="text-align:left">Total</th><th>1,00</th><th>10</th><th>1,0000</th></tr>'}
+function eigen(){var h='<tr><th>Alternatif</th>'+AK.map(function(k,i){return'<th>C'+(i+1)+' '+k+'</th>'}).join('')+'<th>Wglobal</th><th>Prioritas</th></tr>';
+ h+='<tr><td><b>Bobot kriteria</b></td>'+W.map(function(w){return'<td><b>'+f(w,4)+'</b></td>'}).join('')+'<td></td><td></td></tr>';
+ var rk=ranked("ahp");
+ L.slice(0,5).forEach(function(a,i){h+='<tr><td style="text-align:left">'+a.id+' '+a.n+'</td>'+E[i].map(function(v){return'<td>'+f(v,4)+'</td>'}).join('')+'<td><b>'+f(G[i],4)+'</b></td><td>'+a.r+'</td></tr>'});return h}
+function wv(){var h='<tr><th>Kriteria</th><th>Bobot</th><th>WSV</th><th>CV = WSV / bobot</th></tr>';
+ AK.forEach(function(k,i){h+='<tr><td style="text-align:left">C'+(i+1)+' '+k+'</td><td>'+f(W[i],4)+'</td><td>'+f(WSV[i],3)+'</td><td>'+f(CV[i],3)+'</td></tr>'});return h}
+function topCards(){var d=[["bayes","Metode Bayes","Nilai tertinggi"],["mpe","Metode MPE","Nilai tertinggi"],["ahp","AHP (A1–A5)","Bobot global"]];
+ return d.map(function(x){var t=topOf(x[0]);return'<div class="bc"><small>🏆 '+x[1]+'</small><h3>'+t.map(function(a){return a.id+' — '+a.n}).join('<br>')+'</h3><div class="sc">'+fmt(x[0],t[0][x[0]])+'</div><p>'+x[2]+(t.length>1?' (peringkat 1 bersama)':'')+'</p></div>'}).join('')}
+function cmpT(){var h='<tr><th>Aspek</th><th>Metode Bayes</th><th>Metode MPE</th><th>AHP</th></tr>';
+ var t={};["bayes","mpe","ahp"].forEach(function(k){t[k]=topOf(k)});
+ h+='<tr><td>Nilai tertinggi</td><td>8,3</td><td>289</td><td>0,2385</td></tr>';
+ h+='<tr><td>Alternatif terbaik</td>'+["bayes","mpe","ahp"].map(function(k){return'<td style="white-space:normal">'+t[k].map(function(a){return a.id+' '+a.n}).join(' &amp; ')+'</td>'}).join('')+'</tr>';
+ h+='<tr><td>Cara perhitungan</td><td>Skor × bobot</td><td>Skor ^ TKK</td><td>Perbandingan berpasangan</td></tr>';return h}
+var RT={bayes:["Hasil Metode Bayes","20 alternatif, nilai sama diberi peringkat sama"],mpe:["Hasil Metode MPE","20 alternatif, nilai sama diberi peringkat sama"],ahp:["Hasil Perankingan AHP","5 alternatif utama (A1–A5), diurutkan dari bobot global"]};
+var CN={bayes:"Berdasarkan Metode Bayes, ASUS Zenbook 14 (A6) dan Apple MacBook Air M2 (A11) memperoleh nilai tertinggi 8,3 sehingga sama-sama peringkat pertama.",mpe:"Berdasarkan Metode MPE, Apple MacBook Air M2 (A11) dan Advan Workplus (A15) memperoleh nilai tertinggi 289 sehingga sama-sama peringkat pertama.",ahp:"Berdasarkan AHP, A1 (ASUS Vivobook 14) memperoleh bobot global tertinggi 0,2385 dan menjadi laptop terbaik di antara lima alternatif, diikuti A3 (Lenovo IdeaPad Slim 3) 0,2148 dan A2 (Acer Aspire 5) 0,2094."};
+var cur="bayes";
+function showRes(m){cur=m;document.getElementById("rtt").textContent=RT[m][0];document.getElementById("rts").textContent=RT[m][1];
+ document.getElementById("rt2").innerHTML=table(m);document.getElementById("cn").textContent=CN[m];
+ document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.m==m)})}
+document.getElementById("b3").innerHTML=topCards();
+document.getElementById("mx1").innerHTML=matrix();document.getElementById("mx2").innerHTML=matrix();
+document.getElementById("w1").innerHTML=weights();document.getElementById("w2").innerHTML=weights();
+document.getElementById("rt1").innerHTML=table("ahp");
+document.getElementById("at").innerHTML=atable();document.getElementById("kt").innerHTML=ktable();
+document.getElementById("eg").innerHTML=eigen();document.getElementById("wv").innerHTML=wv();
+document.getElementById("cmp").innerHTML=cmpT();showRes("bayes");
+document.getElementById("q").addEventListener("input",function(e){document.getElementById("at").innerHTML=atable(e.target.value)});
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){showRes(b.dataset.m)})});
+var T={dash:"Dashboard",alt:"Data Alternatif",krit:"Kriteria",ahp:"Perhitungan AHP",hasil:"Hasil Perankingan",tentang:"Tentang"};
+function go(p){document.querySelectorAll("section.pg").forEach(function(s){s.classList.toggle("on",s.id==p)});
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p==p)});
+ document.getElementById("ttl").textContent=T[p];window.scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.p)})});
+document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go)})});
+function exportCSV(){var key=cur,s=ranked(key);
+ var c="Metode,Peringkat,Kode,Laptop,Nilai\n"+s.map(function(a){return key+","+a.r+","+a.id+","+a.n+","+a[key]}).join("\n");
+ var u=URL.createObjectURL(new Blob([c],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="hasil-"+key+".csv";l.click()}
+</script>
+</body>
+</html>
